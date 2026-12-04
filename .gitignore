@@ -6,3 +6,6 @@ dist
 *.log
 test-results
 .claude/
+
+.vercel
+.env*
