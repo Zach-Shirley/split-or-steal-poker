@@ -606,3 +606,22 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   .seat .hole { margin-bottom: -6px; }
   .seat.hero .pos-badge { position: static; }
 }
+
+/* Stats panel and tutorial */
+.stats h3 { margin: 10px 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stats-grid > div { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 8px 6px; text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.stats-grid b { font-size: 16px; }
+.stats-grid span { font-size: 10.5px; color: var(--muted); }
+.pos { color: #6fe39a; } .neg { color: #ff6b7d; }
+.hist { display: flex; flex-direction: column; gap: 3px; }
+.hist-row { display: grid; grid-template-columns: 38px 1fr auto; gap: 8px; font-size: 12.5px; padding: 5px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.03); }
+.hist-n { color: var(--muted); } .hist-r { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tut-back { z-index: 90; }
+.tut { max-width: 460px; text-align: center; }
+.tut-icon { font-size: 34px; color: var(--gold); line-height: 1; margin-bottom: 4px; }
+.tut p { color: #e9d9db; line-height: 1.5; margin: 8px 0; }
+.tut-dots { display: flex; gap: 6px; justify-content: center; margin: 14px 0 4px; }
+.tut-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); }
+.tut-dots i.on { background: var(--gold); }
+.tut .modal-foot { align-items: center; }

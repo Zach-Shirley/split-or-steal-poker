@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { sfx } from './sound';
 import type { TableView } from '../engine/view';
 
 export const CHOICE_SECONDS = 20;
@@ -30,9 +31,12 @@ export function DecisionPanel({ view, onChoose }: { view: TableView; onChoose: (
     setLeft(CHOICE_SECONDS);
     if (!d.mustChoose) return;
     const t0 = Date.now();
+    let lastTick = 99;
     const iv = setInterval(() => {
       const rem = Math.max(0, CHOICE_SECONDS - (Date.now() - t0) / 1000);
       setLeft(rem);
+      const sec = Math.ceil(rem);
+      if (rem > 0 && sec <= 5 && sec < lastTick) { lastTick = sec; sfx.tick(); }
       if (rem <= 0 && !doneRef.current) {
         doneRef.current = true;
         onChoose(d.defaultChoice);

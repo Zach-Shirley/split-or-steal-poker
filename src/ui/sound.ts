@@ -53,6 +53,23 @@ function tone(freq: number, duration: number, gain: number, type: OscillatorType
 }
 
 export const sfx = {
+  /** Last-seconds countdown tick for timed choices. */
+  tick: () => tone(1500, 0.05, 0.07, 'square'),
+  /** All-in: chips pushed, then a rising swell. */
+  allin: () => {
+    tone(2400, 0.05, 0.08, 'triangle'); tone(3100, 0.05, 0.07, 'triangle', 0.05); tone(2700, 0.06, 0.06, 'triangle', 0.1);
+    tone(180, 0.5, 0.1, 'sawtooth', 0.12); tone(270, 0.5, 0.08, 'sawtooth', 0.2); tone(360, 0.45, 0.07, 'sawtooth', 0.3);
+  },
+  /** A big pot taken down: the win chime with a sparkle on top. */
+  bigwin: () => {
+    tone(660, 0.18, 0.12); tone(880, 0.18, 0.12, 'sine', 0.12); tone(1320, 0.3, 0.1, 'sine', 0.24);
+    tone(1760, 0.5, 0.08, 'sine', 0.38); tone(2217, 0.6, 0.06, 'sine', 0.5);
+  },
+  fanfare: () => {
+    [523, 659, 784, 1047].forEach((f, k) => tone(f, 0.35, 0.12, 'triangle', k * 0.14));
+    tone(1047, 1.1, 0.12, 'triangle', 0.6); tone(1319, 1.1, 0.09, 'sine', 0.6); tone(1568, 1.1, 0.07, 'sine', 0.6);
+  },
+  lose: () => { tone(392, 0.4, 0.1, 'triangle'); tone(330, 0.4, 0.1, 'triangle', 0.25); tone(262, 0.9, 0.11, 'triangle', 0.5); },
   card: () => noise(0.09, 2800, 0.35, 0.8),
   chips: () => {
     tone(2400, 0.05, 0.08, 'triangle');
