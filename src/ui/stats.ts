@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Snapshot } from '../host/table';
+import { loadJSON, saveJSON } from '../host/settings';
 
 export interface HandRecord {
   hand: number;
@@ -12,10 +13,16 @@ export interface HandRecord {
   pot: number;
 }
 
+interface Stored { history: HandRecord[]; last: { hand: number; stacks: Record<string, number> } | null }
+const KEY = 'history';
+/** Called when a brand-new game starts, so a resumed game keeps its history and a new one does not. */
+export function clearHistory() { saveJSON(KEY, null); }
+
 /** Records one entry per finished hand. Lives only for the game in progress. */
 export function useHistory(snap: Snapshot): HandRecord[] {
-  const [history, setHistory] = useState<HandRecord[]>([]);
-  const last = useRef<{ hand: number; stacks: Record<string, number> } | null>(null);
+  const [stored] = useState(() => loadJSON<Stored | null>(KEY, null));
+  const [history, setHistory] = useState<HandRecord[]>(() => (stored && Array.isArray(stored.history) ? stored.history : []));
+  const last = useRef<{ hand: number; stacks: Record<string, number> } | null>(stored?.last ?? null);
   useEffect(() => {
     const v = snap.view;
     if (!v || v.phase !== 'complete' || snap.status === 'playing') return;
@@ -36,7 +43,11 @@ export function useHistory(snap: Snapshot): HandRecord[] {
     }
     last.current = { hand: v.handNumber, stacks };
     const rec: HandRecord = { hand: v.handNumber, net, won, folded, pot };
-    setHistory((h) => [...h, rec].slice(-200));
+    setHistory((h) => {
+      const next = [...h, rec].slice(-200);
+      saveJSON(KEY, { history: next, last: last.current } satisfies Stored);
+      return next;
+    });
   }, [snap]);
   return history;
 }

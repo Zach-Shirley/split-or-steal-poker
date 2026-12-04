@@ -8,7 +8,7 @@ import { DecisionPanel, PassScreen } from './Decision';
 import { chips } from './format';
 import { Setup } from './Setup';
 import { SidePanel } from './SidePanel';
-import { useHistory } from './stats';
+import { clearHistory, useHistory } from './stats';
 import { Tutorial, tutorialSeen } from './Tutorial';
 import { setSoundEnabled, sfx } from './sound';
 import { Table, ordinal } from './Table';
@@ -21,6 +21,7 @@ export function App() {
     if (!resume) {
       saveJSON('settings', s);
       LocalTable.clearSession();
+      clearHistory();
     }
     const t = new LocalTable(s, { resume });
     setTable(t);
