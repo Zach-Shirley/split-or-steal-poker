@@ -21,7 +21,9 @@ export function RevealStage({ view, names, speed, soundOn }: Props) {
     const t = setTimeout(() => setGone(true), total);
     const cues: ReturnType<typeof setTimeout>[] = [];
     if (soundOn) {
-      for (const [ms, fn] of [[600, sfx.turn], [1250, sfx.turn], [1900, sfx.turn]] as const) cues.push(setTimeout(fn, ms * speed));
+      const sting = Object.values(reveal?.t === 'reveal' ? reveal.choices : {}).filter((c) => c === 'steal').length;
+      const verdictSfx = sting === 2 ? sfx.doublecross : sting === 1 ? sfx.betrayal : sfx.trust;
+      for (const [ms, fn] of [[600, sfx.turn], [1250, sfx.turn], [1900, sfx.turn], [2300, sfx.flip], [2460, sfx.flip], [3100, verdictSfx]] as const) cues.push(setTimeout(fn, ms * speed));
     }
     return () => { clearTimeout(t); cues.forEach(clearTimeout); };
   }, [view.handNumber]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -44,6 +46,11 @@ export function RevealStage({ view, names, speed, soundOn }: Props) {
   return (
     <div className={`reveal-stage rv-${kind}`} style={{ '--rv': `${speed}` } as React.CSSProperties} onClick={() => setGone(true)}>
       <div className="rv-flash" style={step(1950)} />
+      <div className="rv-rain" aria-hidden>
+        {Array.from({ length: kind === 'double' ? 26 : 16 }, (_, k) => (
+          <i key={k} style={{ left: `${(k * 37 + 11) % 100}%`, animationDelay: `${(3100 + (k % 7) * 140) * speed}ms`, animationDuration: `${(1700 + (k % 5) * 260) * speed}ms` }} />
+        ))}
+      </div>
       <div className="rv-inner">
         <div className="rv-eyebrow">Heads up on the river · pot {chips(pot)}</div>
         <div className="rv-count" aria-hidden>

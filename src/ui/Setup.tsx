@@ -47,6 +47,11 @@ export function Setup({ initial, onStart, onResume }: {
         <div className="eyebrow">Foundry Arcade · Poker</div>
         <h1><span className="suit-mark">♠</span> {VARIANT.name}</h1>
         <p className="tag">{VARIANT.tagline}</p>
+        <ol className="how-short">
+          <li><b>Play Hold'em.</b> Bet, call, fold as normal.</li>
+          <li><b>Two left on the river?</b> You both secretly pick <span className="g">SPLIT</span> or <span className="r">STEAL</span>.</li>
+          <li><b>Split + split</b> is a showdown. <b>One steals</b>: they take it all. <b>Both steal</b>: each pays the pot again and it rolls over.</li>
+        </ol>
 
         <div className="mode-pick">
           <button className={`mode ${humans === 1 ? 'on' : ''}`} onClick={() => preset('bots')}>

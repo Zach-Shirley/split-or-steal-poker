@@ -54,7 +54,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
           <span>Hand <b>#{view?.handNumber ?? 0}</b></span>
           <span>Blinds <b>{snap.blinds.sb}/{snap.blinds.bb}</b></span>
           {snap.settings.blindsUp && <span>Up in <b>{snap.handsUntilLevel}</b></span>}
-          {snap.carry > 0 && <span className="carry-pill">Next pot <b>{chips(snap.carry)}</b></span>}
+          {snap.carry > 0 && (!view || view.phase === 'complete') && <span className="carry-pill">Next pot <b>{chips(snap.carry)}</b></span>}
         </div>
         <div className="tb-actions">
           <button className="icon-btn" onClick={() => setSettingsOpen(true)}>Settings</button>

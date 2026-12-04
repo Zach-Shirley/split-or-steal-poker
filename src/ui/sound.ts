@@ -70,4 +70,9 @@ export const sfx = {
     tone(1320, 0.3, 0.1, 'sine', 0.24);
   },
   turn: () => tone(880, 0.12, 0.08, 'sine'),
+  /** Reveal show: a card whoosh, then a sting that matches the verdict. */
+  flip: () => { noise(0.22, 900, 0.5, 0.8); tone(180, 0.18, 0.1, 'triangle'); },
+  trust: () => { tone(523, 0.5, 0.1); tone(659, 0.5, 0.1, 'sine', 0.1); tone(784, 0.7, 0.1, 'sine', 0.2); },
+  betrayal: () => { tone(220, 0.35, 0.14, 'sawtooth'); tone(233, 0.5, 0.12, 'sawtooth', 0.04); noise(0.3, 400, 0.5, 1); },
+  doublecross: () => { tone(55, 0.9, 0.3, 'sine'); tone(110, 0.7, 0.14, 'sawtooth'); tone(116, 0.7, 0.12, 'sawtooth', 0.05); noise(0.6, 250, 0.7, 0.7); },
 };

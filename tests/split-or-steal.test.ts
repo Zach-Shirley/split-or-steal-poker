@@ -4,7 +4,7 @@ import { seededRandomInt } from '../src/engine/deck';
 import { advanceStreet, applyAction, applyChoice, pendingChoices, startHand } from '../src/engine/hand';
 import type { HandState, PlayerAction } from '../src/engine/types';
 import { viewFor } from '../src/engine/view';
-import { observeHand, readOn, resetMemory, stealChoice, stealProbability } from '../src/variant/steal-bot';
+import { observeHand, readOn, riverAggression, resetMemory, stealChoice, stealProbability } from '../src/variant/steal-bot';
 import { splitOrSteal, splitOrStealPoker, splitOrStealRules as RULES } from '../src/variant/split-or-steal';
 import { VARIANT } from '../src/variant';
 import { CFG, chipsAfter, chipTotal, play, start } from './helpers';
@@ -312,6 +312,38 @@ describe('Split or Steal: the bots', () => {
     const easy = stealProbability(ctxFor('p0', { difficulty: 'easy' }));
     const hard = stealProbability(ctxFor('p0', { difficulty: 'hard' }));
     expect(hard).toBeGreaterThan(easy - 0.05); // history counts at least as much when hard
+  });
+
+  it('a hard bot steals from a habitual stealer; an easy bot does not go that far', () => {
+    for (let k = 0; k < 3; k++) splitStolen('split', 'steal');
+    expect(stealProbability(ctxFor('p0', { difficulty: 'hard' }))).toBeGreaterThanOrEqual(0.8);
+    expect(stealProbability(ctxFor('p0', { difficulty: 'easy' }))).toBeLessThan(0.8);
+  });
+
+  it('never certain: probabilities stay between 0.1 and 0.9 whatever the read', () => {
+    for (let k = 0; k < 6; k++) splitStolen('split', 'steal');
+    for (const id of ['p0', 'p1'] as const) {
+      const p = stealProbability(ctxFor(id, { difficulty: 'hard' }));
+      expect(p).toBeGreaterThanOrEqual(0.1);
+      expect(p).toBeLessThanOrEqual(0.9);
+    }
+  });
+
+  it('reads the river betting: counts what each player put in on the river street only', () => {
+    const riverHand = (bet: boolean) => {
+      let st = play(start([1000, 1000], 0, [STRONG, WEAK], BOARD, CFG, RULES), 'raise 50', 'call', 'check', 'check', 'check', 'check');
+      st = bet ? play(st, 'bet 300', 'call') : play(st, 'check', 'check');
+      return st;
+    };
+    const bet = riverHand(true);
+    const quiet = riverHand(false);
+    expect(bet.phase).toBe('decision');
+    const betterId = bet.events.filter((e) => e.t === 'action').at(-2) as { id: string };
+    expect(riverAggression(bet.events, betterId.id)).toBe(300);
+    const caller = betterId.id === 'p0' ? 'p1' : 'p0';
+    expect(riverAggression(bet.events, caller)).toBe(300); // the call counts too
+    expect(riverAggression(quiet.events, 'p0')).toBe(0);
+    expect(riverAggression(quiet.events, 'p1')).toBe(0);
   });
 
   it('new games clear the memory', () => {

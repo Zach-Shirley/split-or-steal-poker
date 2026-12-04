@@ -1,7 +1,7 @@
 import { estimateEquity } from '../bots/equity';
 import type { ChoiceContext } from '../bots/bot';
 import type { Card } from '../engine/cards';
-import type { HandState } from '../engine/types';
+import type { HandEvent, HandState } from '../engine/types';
 
 /**
  * How a bot decides between SPLIT and STEAL.
@@ -67,8 +67,11 @@ export function stealProbability(ctx: ChoiceContext): number {
   const opp = view.players.find((p) => p.id === oppId)!;
   const pot = view.pot;
 
+  // What the opponent did on the river: a big bet usually means a real hand, so shade my equity down.
+  const oppRiver = riverAggression(view.events, oppId);
   const iterations = difficulty === 'easy' ? 120 : difficulty === 'medium' ? 300 : 600;
-  const eq = estimateEquity(me.hole as Card[], view.board, 1, iterations, rand, ctx.rules).equity;
+  const rawEq = estimateEquity(me.hole as Card[], view.board, 1, iterations, rand, ctx.rules).equity;
+  const eq = Math.max(0, rawEq - (difficulty === 'easy' ? 0 : Math.min(0.2, (oppRiver / Math.max(1, pot)) * (difficulty === 'hard' ? 0.35 : 0.2))));
 
   // Honest styles (tight, passive) start low; backstabbers (loose, bluffy) start high.
   let p = 0.3 + P.bluff * 0.5 + (P.aggression - 0.5) * 0.25 - P.tightness * 0.02;
@@ -92,6 +95,8 @@ export function stealProbability(ctx: ChoiceContext): number {
     if (read.last === 'steal') p += 0.12 * weight; // tit-for-tat: punish the last betrayal
     // A proven-honest opponent: strong hands just split; weak hands see a sucker.
     if (read.rounds >= 2 && rate === 0) p += eq < 0.45 ? 0.1 * weight : -0.15 * weight;
+    // Exploit reads (hard bots only): a habitual stealer must be stolen from, since splitting just hands over the pot.
+    if (difficulty === 'hard' && read.rounds >= 3 && rate >= 0.75) p = Math.max(p, 0.85);
   }
 
   // My own last result.
@@ -102,9 +107,20 @@ export function stealProbability(ctx: ChoiceContext): number {
     case 'honest': p -= 0.04; break;
   }
 
-  // Easy bots are less predictable.
-  if (difficulty === 'easy') p += (rand() - 0.5) * 0.25;
-  return Math.max(0.04, Math.min(0.92, p));
+  // Stay unreadable: a little noise, and never a certainty either way, so nobody can learn "strong hand = split".
+  p += (rand() - 0.5) * (difficulty === 'easy' ? 0.25 : 0.12);
+  return Math.max(0.1, Math.min(0.9, p));
+}
+
+/** Chips the opponent put in on the river street (bets, raises, calls). */
+export function riverAggression(events: HandEvent[], oppId: string): number {
+  let onRiver = false;
+  let total = 0;
+  for (const e of events) {
+    if (e.t === 'street') onRiver = e.street === 'river';
+    else if (onRiver && e.t === 'action' && e.id === oppId) total += e.added;
+  }
+  return total;
 }
 
 export function stealChoice(ctx: ChoiceContext): string {
