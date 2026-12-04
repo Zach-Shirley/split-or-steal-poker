@@ -599,3 +599,10 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 .how-short { margin: 0 0 18px; padding: 12px 14px 12px 32px; display: flex; flex-direction: column; gap: 5px; font-size: 13.5px; line-height: 1.45; color: #e0cfd2; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255, 255, 255, 0.03); }
 .how-short .g { color: #6df0b0; font-weight: 800; }
 .how-short .r { color: #ff5468; font-weight: 800; }
+
+/* Phone: keep the hero hole cards readable above the name plate */
+@media (max-width: 600px) {
+  .seat.hero .hole { margin-bottom: -2px; }
+  .seat .hole { margin-bottom: -6px; }
+  .seat.hero .pos-badge { position: static; }
+}

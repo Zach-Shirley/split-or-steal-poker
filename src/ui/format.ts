@@ -58,9 +58,11 @@ export function describeEvents(events: HandEvent[], name: (id: string) => string
       case 'note':
         out.push({ kind: 'result', text: e.text });
         break;
-      case 'award':
-        out.push({ kind: 'result', id: e.id, text: `${say(e.id, 'wins')} ${chips(e.amount)} from the ${e.potName.toLowerCase()}${e.description ? ` with ${e.description}` : ''}` });
+      case 'award': {
+        const shared = events.filter((x) => x.t === 'award' && x.potName === e.potName).length > 1;
+        out.push({ kind: 'result', id: e.id, text: `${say(e.id, shared ? 'splits' : 'wins')} ${chips(e.amount)} from the ${e.potName.toLowerCase()}${e.description ? ` with ${e.description}` : ''}` });
         break;
+      }
     }
   }
   return out;
