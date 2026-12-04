@@ -1,0 +1,8 @@
+node_modules
+dist
+.arcade-out
+.vercel
+.env*
+*.log
+test-results
+.claude/
