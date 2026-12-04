@@ -492,8 +492,8 @@ h1 { font-weight: 700; }
 /* The reveal show */
 .reveal-stage {
   position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; cursor: pointer; overflow: hidden;
-  background: radial-gradient(ellipse at center, rgba(34, 6, 12, 0.94), rgba(4, 1, 2, 0.98));
-  animation: rv-in 0.35s ease-out both;
+  background: radial-gradient(ellipse at center, rgb(34, 6, 12), rgb(4, 1, 2));
+  animation: rv-in 0.2s ease-out both;
 }
 .rv-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: #fff; animation: rv-flash 0.5s ease-out both; }
 .rv-steal .rv-flash { background: #ff2a44; }

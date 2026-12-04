@@ -37,7 +37,7 @@ export function RevealStage({ view, names, speed, soundOn }: Props) {
   const allInDraw = kind === 'double' && !charges.length;
   const verdict =
     kind === 'split' ? { big: 'TRUST HOLDS', small: 'Both split. Cards decide it.' }
-    : kind === 'steal' ? { big: 'BETRAYAL', small: `${names(steals[0])} steals ${chips(view.results?.[0]?.amount ?? pot)}.` }
+    : kind === 'steal' ? { big: 'BETRAYAL', small: `${names(steals[0])} ${names(steals[0]) === 'You' ? 'steal' : 'steals'} ${chips(view.results?.[0]?.amount ?? pot)}.` }
     : { big: 'DOUBLE CROSS', small: allInDraw ? 'Both stole with nothing left to pay. Showdown.' : 'You both went for it. Everything rolls over.' };
 
   const step = (ms: number) => ({ animationDelay: `${ms * speed}ms` });
