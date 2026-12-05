@@ -50,6 +50,11 @@ Stealing is rarely worse on paper, so the bots play it like people do. Each bot 
 
 Both choices lock behind two face-down cards, then a 3-2-1 beat, a flip, a flash and a verdict: *Trust holds*, *Betrayal* or *Double cross*. Click to skip. With two humans the device is passed so each picks in secret.
 
+## Extras
+
+- **Trust record:** the Stats tab shows how often each player stole at the sealed choice, and each history line says whether you split or stole.
+- **Stats tab:** your win rate, net chips and a hand-by-hand history, kept across reloads.
+
 ## Verification
 
 - `npm test`: 124 tests, 35 of them for this variant: every outcome in both seat orders, short stacks, both all-in, carry over several hands, three on the river, a fold to a river bet, bot logic and memory, and 500 bot hands with every chip counted.

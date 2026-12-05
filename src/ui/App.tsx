@@ -13,6 +13,11 @@ import { Tutorial, tutorialSeen } from './Tutorial';
 import { setSoundEnabled, sfx } from './sound';
 import { Table, ordinal } from './Table';
 
+// A fresh Game (and so fresh stats) for every new table, but not for a re-render of the same one.
+const tableIds = new WeakMap<LocalTable, number>();
+let nextTableId = 0;
+const tableKey = (t: LocalTable) => { if (!tableIds.has(t)) tableIds.set(t, nextTableId++); return tableIds.get(t)!; };
+
 export function App() {
   const [table, setTable] = useState<LocalTable | null>(null);
   const settings = loadJSON<GameSettings>('settings', DEFAULT_SETTINGS);
@@ -31,7 +36,7 @@ export function App() {
   useEffect(() => () => table?.destroy(), [table]);
 
   if (!table) return <Setup initial={settings} onStart={(s) => start(s)} onResume={() => start(settings, true)} />;
-  return <Game table={table} onQuit={() => { table.destroy(); setTable(null); }} onRestart={(s) => { table.destroy(); start(s); }} />;
+  return <Game key={tableKey(table)} table={table} onQuit={() => { table.destroy(); setTable(null); }} onRestart={(s) => { table.destroy(); start(s); }} />;
 }
 
 function useSnapshot(table: LocalTable): Snapshot {

@@ -11,6 +11,8 @@ export interface HandRecord {
   /** Players who folded this hand. */
   folded: string[];
   pot: number;
+  /** Sealed split/steal choices revealed this hand, by player id. */
+  choices?: Record<string, string>;
 }
 
 interface Stored { history: HandRecord[]; last: { hand: number; stacks: Record<string, number> } | null }
@@ -34,15 +36,17 @@ export function useHistory(snap: Snapshot): HandRecord[] {
     const won: HandRecord['won'] = {};
     const folded: string[] = [];
     let pot = 0;
+    let choices: Record<string, string> | undefined;
     for (const e of v.events) {
       if (e.t === 'award') {
         pot = Math.max(pot, e.pot);
         const cur = won[e.id];
         if (!cur || e.amount > cur.amount) won[e.id] = { amount: e.amount, description: e.description ?? cur?.description };
       } else if (e.t === 'action' && e.type === 'fold') folded.push(e.id);
+      else if (e.t === 'reveal' && e.phase === 'split-steal') choices = e.choices;
     }
     last.current = { hand: v.handNumber, stacks };
-    const rec: HandRecord = { hand: v.handNumber, net, won, folded, pot };
+    const rec: HandRecord = { hand: v.handNumber, net, won, folded, pot, choices };
     setHistory((h) => {
       const next = [...h, rec].slice(-200);
       saveJSON(KEY, { history: next, last: last.current } satisfies Stored);

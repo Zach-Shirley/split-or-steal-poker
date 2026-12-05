@@ -37,16 +37,37 @@ export function StatsPanel({ snap, history }: { snap: Snapshot; history: HandRec
           </div>
         );
       })}
+      {history.some((h) => h.choices) && (
+        <>
+          <h3>Trust record</h3>
+          <div className="trust">
+            {snap.players.map((p) => {
+              const picks = history.map((h) => h.choices?.[p.id]).filter(Boolean) as string[];
+              if (picks.length === 0) return null;
+              const steals = picks.filter((c) => c === 'steal').length;
+              const rate = Math.round((steals / picks.length) * 100);
+              return (
+                <div key={p.id} className="trust-row">
+                  <span className="trust-name">{p.isHuman && hero ? 'You' : p.name}</span>
+                  <span className="trust-bar"><i style={{ width: `${rate}%` }} /></span>
+                  <span className="trust-n">{steals}/{picks.length} steals</span>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
       <h3>Hand history</h3>
       <div className="hist">
         {[...history].reverse().map((h) => {
           const id = ids[0];
           const w = h.won[id];
+          const pick = h.choices?.[id];
           const result = w ? (w.description ? `won with ${w.description}` : 'won the pot') : h.folded.includes(id) ? 'folded' : 'lost';
           return (
             <div key={h.hand} className="hist-row">
               <span className="hist-n">#{h.hand}</span>
-              <span className="hist-r">{result}</span>
+              <span className="hist-r">{result}{pick ? ` · you ${pick === 'steal' ? 'stole' : 'split'}` : ''}</span>
               <b className={(h.net[id] ?? 0) >= 0 ? 'pos' : 'neg'}>{signed(h.net[id] ?? 0)}</b>
             </div>
           );
