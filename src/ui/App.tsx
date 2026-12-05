@@ -75,7 +75,7 @@ function Game({ table, onQuit, onRestart }: { table: LocalTable; onQuit: () => v
 
       <div className="main">
         <div className="play">
-          <Table snap={snap} />
+          <Table snap={snap} history={history} />
           <div className="controls">
             {myTurn && view ? (
               <ActionBar view={view} onAct={act} />

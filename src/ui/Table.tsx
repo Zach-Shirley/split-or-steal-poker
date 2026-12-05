@@ -7,6 +7,8 @@ import { Card } from './Card';
 import { ChipStack } from './Chips';
 import { chips, seatLabels } from './format';
 import { RevealStage } from './RevealStage';
+import { reputationFor } from './reputation';
+import type { HandRecord } from './stats';
 
 const ranking = VARIANT.rules.ranking;
 
@@ -23,7 +25,7 @@ function geometry(n: number): SeatGeom[] {
   });
 }
 
-export function Table({ snap }: { snap: Snapshot }) {
+export function Table({ snap, history = [] }: { snap: Snapshot; history?: HandRecord[] }) {
   const { view, players: tablePlayers, prefs } = snap;
   // Keep the first human at the bottom of the screen.
   const anchor = Math.max(0, tablePlayers.findIndex((p) => p.isHuman));
@@ -107,6 +109,7 @@ export function Table({ snap }: { snap: Snapshot }) {
         const locked = decision?.locked.includes(tp.id);
         const badge = view ? VARIANT.ui?.seatBadge?.(view, tp.id) : null;
         const stack = p ? p.stack : tp.stack;
+        const rep = tp.isHuman && tp.id === snap.viewerId ? null : reputationFor(history, tp.id);
         return (
           <div key={tp.id}>
             <div
@@ -143,6 +146,7 @@ export function Table({ snap }: { snap: Snapshot }) {
                   {p?.allIn && !complete && <span className="allin-tag">ALL-IN</span>}
                 </div>
                 <div className="pstyle">{tp.isHuman ? 'Human' : `${tp.level} bot`}</div>
+                {rep && <div className={`rep-tag rep-${rep.label.toLowerCase()}`} title={rep.title}>{rep.label}</div>}
                 {deciding && <div className={`bubble ${locked ? 'b-locked' : 'b-deciding'}`}>{locked ? (decision!.visible[tp.id] ? decision!.visible[tp.id] : 'Locked') : 'Choosing…'}</div>}
                 {!deciding && labels[tp.id] && !complete && <div className={`bubble b-${labels[tp.id].toLowerCase().replace(/\W/g, '')}`}>{labels[tp.id]}</div>}
                 {won && <div className="win-amt">+{chips(winnings[tp.id] ?? 0)}</div>}
