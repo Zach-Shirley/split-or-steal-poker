@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo, type CSSProperties, useEffect, useState } from 'react';
 import type { Card as CardT } from '../engine/cards';
 import type { PlayerView } from '../engine/view';
 import type { Snapshot, TablePlayer } from '../host/table';
@@ -15,21 +15,42 @@ const ranking = VARIANT.rules.ranking;
 interface SeatGeom { x: number; y: number; bx: number; by: number }
 
 /** Seats around an ellipse, the anchor seat at the bottom, then clockwise. */
-function geometry(n: number): SeatGeom[] {
+function geometry(n: number, narrow: boolean): SeatGeom[] {
   return Array.from({ length: n }, (_, i) => {
     const a = Math.PI / 2 + (i * 2 * Math.PI) / n;
-    return {
-      x: 50 + 46 * Math.cos(a), y: 50 + 43 * Math.sin(a),
-      bx: 50 + 29 * Math.cos(a), by: 50 + 25 * Math.sin(a),
-    };
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    const g = { x: 50 + 46 * c, y: 50 + 43 * s, bx: 50 + 29 * c, by: 50 + 25 * s };
+    // On a phone the board is nearly as wide as the table, so side seats must stay
+    // above or below it or they hide the first and last community cards.
+    if (narrow && Math.abs(c) > 0.5) {
+      const upper = s < 0.15;
+      g.y = upper ? Math.min(g.y, 21) : Math.max(g.y, 78);
+      g.by = upper ? g.y + 1 : g.y - 3;
+      g.bx = c < 0 ? 36 : 64;
+    }
+    return g;
   });
+}
+
+const NARROW = '(max-width: 600px)';
+function useNarrow(): boolean {
+  const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(NARROW);
+    const on = () => setNarrow(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return narrow;
 }
 
 export function Table({ snap, history = [] }: { snap: Snapshot; history?: HandRecord[] }) {
   const { view, players: tablePlayers, prefs } = snap;
   // Keep the first human at the bottom of the screen.
   const anchor = Math.max(0, tablePlayers.findIndex((p) => p.isHuman));
-  const geo = useMemo(() => geometry(tablePlayers.length), [tablePlayers.length]);
+  const narrow = useNarrow();
+  const geo = useMemo(() => geometry(tablePlayers.length, narrow), [tablePlayers.length, narrow]);
   const labels = view ? seatLabels(view.events) : {};
   const complete = view?.phase === 'complete';
   const results = complete ? view!.results ?? [] : [];
