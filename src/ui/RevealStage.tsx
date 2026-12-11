@@ -9,7 +9,7 @@ interface Props { view: TableView; names: (id: string) => string; speed: number;
 /**
  * The big moment: both choices are revealed together. A beat of silence, a countdown,
  * two doors flipping at once, then what it means. Shown over the table so the hot-seat
- * players all watch the same screen. Click to skip.
+ * players all watch the same screen. Tap to skip.
  */
 export function RevealStage({ view, names, speed, soundOn }: Props) {
   const reveal = view.events.find((e) => e.t === 'reveal');
@@ -80,7 +80,7 @@ export function RevealStage({ view, names, speed, soundOn }: Props) {
           )}
           {note && <div className="rv-note">{note}</div>}
         </div>
-        <div className="rv-skip">click to skip</div>
+        <div className="rv-skip">tap to skip</div>
       </div>
     </div>
   );

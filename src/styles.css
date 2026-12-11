@@ -659,9 +659,11 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   .setup-actions .btn { flex: 1; min-height: 46px; }
 }
 
-/* Phone: the result sits below the pot without pushing the board up under the top seat */
+/* Phone: the result sits just under the board without pushing the board up under the top seat */
 @media (max-width: 600px) {
-  .felt .winner-banner { position: absolute; top: 61%; left: 50%; transform: translateX(-50%); width: min(250px, 90%); max-width: none; padding: 6px 8px; gap: 2px; z-index: 6; animation: none; }
+  .felt .winner-banner { position: absolute; top: 53.5%; left: 50%; transform: translateX(-50%); width: min(250px, 90%); max-width: none; padding: 6px 8px; gap: 2px; z-index: 6; animation: none; }
+  /* The banner takes the pot pill's place (it states the amount), so it ends above the lower players' cards. */
+  .felt:has(.winner-banner) .pot { visibility: hidden; }
   .winner-banner .wb-cards, .winner-banner .wb-pot { display: none; }
   .winner-banner .wb-text { font-size: 12px; line-height: 1.35; text-align: center; }
   .winner-banner .wb-row { justify-content: center; }
