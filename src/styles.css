@@ -675,3 +675,9 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
   .seat.hero .hole { margin-bottom: -2px; }
   .seat.hero .bubble { opacity: 0.9; transform: translateY(4px); }
 }
+
+/* The Deal button stays on screen at every size, with the reason beside it when it can't be pressed */
+.setup-card { overflow: visible; }
+.setup-actions { position: sticky; bottom: 0; z-index: 5; align-items: center; margin: 18px -14px -14px; padding: 12px 14px; background: #1a0b0f; border-radius: 14px 14px 0 0; box-shadow: 0 16px 0 #1a0b0f; }
+.setup-actions .warn { flex: 1 1 200px; margin: 0; text-align: left; }
+@media (max-width: 600px) { .setup-actions { margin: 14px -10px -6px; padding: 10px; } .setup-actions .btn { flex: 1; min-height: 46px; } .setup-actions .warn { flex-basis: 100%; } }

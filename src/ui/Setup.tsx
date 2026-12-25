@@ -116,13 +116,13 @@ export function Setup({ initial, onStart, onResume }: {
         </div>
 
         <div className="setup-actions">
+          {humans === 0 && <p className="warn">Make at least one seat human.</p>}
+          {!valid && <p className="warn">Blinds need small ≤ big, and stacks of at least two big blinds.</p>}
           {canResume && <button className="btn ghost" onClick={onResume}>Resume last game</button>}
           <button className="btn primary big" disabled={!valid || s.seats.length < 2 || humans === 0} onClick={() => onStart(s)}>
             Deal me in
           </button>
         </div>
-        {humans === 0 && <p className="warn">Make at least one seat human.</p>}
-        {!valid && <p className="warn">Blinds need small ≤ big, and stacks of at least two big blinds.</p>}
       </div>
     </div>
   );
