@@ -719,3 +719,18 @@ html, body { touch-action: manipulation; -webkit-tap-highlight-color: transparen
 .setup-actions { position: sticky; bottom: 0; z-index: 5; align-items: center; margin: 18px -14px -14px; padding: 12px 14px; background: #1a0b0f; border-radius: 14px 14px 0 0; box-shadow: 0 16px 0 #1a0b0f; }
 .setup-actions .warn { flex: 1 1 200px; margin: 0; text-align: left; }
 @media (max-width: 600px) { .setup-actions { margin: 14px -10px -6px; padding: 10px; } .setup-actions .btn { flex: 1; min-height: 46px; } .setup-actions .warn { flex-basis: 100%; } }
+
+/* Upright phones that are short, or show the browser's bars: the table shrinks so your own cards stay above the buttons. */
+@media (max-width: 600px) and (max-height: 780px) and (orientation: portrait) {
+  .play .table-wrap { flex: none; min-height: 0; height: max(272px, calc(100dvh - 322px)); margin: 46px 26px 42px; }
+  .play .board { gap: 2px; }
+  .play .board .card.lg, .play .card-slot { width: 31px; height: 44px; }
+  .play .board .card.lg .c-rank { font-size: 16px; }
+  .play .pot-chips { display: none; }
+  .play .dealer-btn { left: -9px; right: auto; bottom: -7px; width: 20px; height: 20px; font-size: 11px; }
+}
+@media (max-width: 600px) and (max-height: 620px) and (orientation: portrait) {
+  .play .table-wrap { height: max(236px, calc(100dvh - 304px)); margin: 36px 26px 34px; }
+  .play .seat.hero .hole { height: 56px; }
+  .play .seat.hero .card.lg { width: 40px; height: 56px; }
+}
