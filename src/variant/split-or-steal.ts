@@ -14,7 +14,7 @@ export function potOf(s: HandState): number {
  *  - split + split: a normal showdown (ties chop as usual)
  *  - one steals:    the stealer takes the whole pot, no showdown, cards stay hidden
  *  - both steal:    each pays the pot again (capped at the smaller stack so it stays fair)
- *                   and everything rolls into the next hand
+ *                   and everything rolls into the next hand (or a showdown if that would leave nobody with chips)
  * Three or more players on the river: plain Hold'em.
  */
 export const splitOrSteal: DecisionPhase = {
@@ -43,6 +43,16 @@ export const splitOrSteal: DecisionPhase = {
     const pay = Math.min(pot, ...ids.map((id) => player(id).stack));
     // Both all-in: nobody has a chip left to pay with, and a carry would have nobody to go to. Settle it on the cards.
     if (ids.every((id) => player(id).stack === 0)) return { kind: 'showdown', note: 'Both tried to steal, but both are all-in: showdown' };
+    // Paying would leave every player at the table with nothing, so nobody could win the carry. They still pay, and the cards decide.
+    if (s.players.every((p) => p.stack === (ids.includes(p.id) ? pay : 0))) {
+      for (const id of ids) {
+        const p = player(id);
+        p.stack -= pay;
+        p.total += pay;
+        s.events.push({ t: 'charge', id, amount: pay });
+      }
+      return { kind: 'showdown', note: `Both stole! Each pays their last ${pay}, so the cards decide: showdown` };
+    }
     return {
       kind: 'settle',
       awards: {},
@@ -69,7 +79,7 @@ export const splitOrStealPoker: Variant = {
     'Both split: a normal showdown, best hand wins.',
     'One steals: the stealer takes the whole pot, even with nothing. No cards are shown.',
     'Both steal: each pays the size of the pot again. All of it rolls into the next hand.',
-    'If a stack is smaller than the pot, both pay only what the shorter stack has.',
+    'If a stack is smaller than the pot, both pay only what the shorter stack has. If paying would leave nobody with chips, it is a showdown for everything.',
     'Three or more on the river: a normal showdown, no choice.',
     'You have 20 seconds to choose. Running out of time means SPLIT.',
   ],

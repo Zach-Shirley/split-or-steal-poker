@@ -37,6 +37,7 @@ Rules I had to decide (the source video doesn't show them):
 
 - If one stack is smaller than the pot, both pay only what the shorter stack has, so it stays fair.
 - Both players all-in (nothing left to pay) and both steal: it goes to showdown, since there is nothing to roll over.
+- If paying would leave nobody at the table with chips (equal stacks, both lose everything), both still pay, then it goes to showdown for the lot.
 - A player left with 0 chips after a double steal is out; the carried pot goes to the next hand.
 - The carried pot is dead money in the next hand; blinds go on top. Repeated double steals keep growing it.
 - All-in before the river still gets the choice on the river. Three or more on the river is plain Hold'em.

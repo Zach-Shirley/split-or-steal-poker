@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalTable, type Snapshot } from '../src/host/table';
 import type { GameSettings } from '../src/host/settings';
 import { holdem } from '../src/variant/holdem';
@@ -90,5 +90,92 @@ describe('LocalTable host', () => {
     expect(decisions).toBeGreaterThan(0);
     expect(carried).toBe(0); // human always splits, bot always steals: the bot takes it
     t.destroy();
+  });
+});
+
+describe('resume', () => {
+  const store = new Map<string, string>();
+  const two = settings(['human', 'human']);
+  const resume = () => new LocalTable(two, { prefs: PREFS, resume: true });
+  beforeEach(() => {
+    store.clear();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v), removeItem: (k: string) => void store.delete(k) });
+    vi.useFakeTimers();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  /** Two humans check and call until `done`. */
+  function playUntil(t: LocalTable, done: (s: Snapshot) => boolean) {
+    for (let guard = 0; guard < 1000 && !done(t.getSnapshot()); guard++) {
+      const s = t.getSnapshot();
+      if (s.passTo) t.reveal(s.passTo);
+      else if (s.view?.legal) t.act(s.view.legal.canCheck ? { type: 'check' } : { type: 'call' });
+      else vi.advanceTimersToNextTimer();
+    }
+    expect(done(t.getSnapshot())).toBe(true);
+  }
+
+  it('leaving mid-hand brings back the same hand, not a fresh deal', () => {
+    const t = new LocalTable(two, { prefs: PREFS });
+    t.nextHand();
+    playUntil(t, (s) => s.view?.street === 'flop' && !!s.view.legal);
+    const before = t.getSnapshot().view!;
+    t.destroy();
+    const r = resume();
+    r.nextHand(); // the app also asks for a deal on resume
+    playUntil(r, (s) => !!s.view?.legal);
+    const after = r.getSnapshot().view!;
+    expect([after.handNumber, after.board, after.pot, after.toActId]).toEqual([before.handNumber, before.board, before.pot, before.toActId]);
+    expect(after.players.map((p) => p.hole)).toEqual(before.players.map((p) => p.hole));
+    r.destroy();
+  });
+
+  it('leaving during the choice keeps the locked choice, and leaving after it keeps the result and the carry', () => {
+    const t = new LocalTable(two, { prefs: PREFS });
+    t.nextHand();
+    playUntil(t, (s) => !!s.view?.decision?.mustChoose);
+    const first = t.getSnapshot().viewerId!;
+    t.choose('steal');
+    t.destroy();
+
+    const r = resume();
+    playUntil(r, (s) => !!s.view?.decision?.mustChoose);
+    expect(r.getSnapshot().viewerId).not.toBe(first);
+    expect(r.getSnapshot().view!.decision!.locked).toEqual([first]);
+    r.choose('steal');
+    const end = r.getSnapshot();
+    expect(end.status).toBe('playing');
+    expect(end.view!.phase).toBe('complete');
+    expect(end.view!.carryOut).toBeGreaterThan(0);
+    r.destroy();
+
+    const again = resume();
+    again.nextHand();
+    expect(again.getSnapshot().view!.handNumber).toBe(1);
+    vi.advanceTimersByTime(5000);
+    const over = again.getSnapshot();
+    expect(over.status).toBe('hand-over');
+    expect(over.carry).toBe(end.view!.carryOut);
+    expect(over.players.map((p) => p.stack)).toEqual(end.view!.players.map((p) => p.stack));
+    again.destroy();
+
+    const next = resume(); // finished hands are not replayed
+    expect(next.getSnapshot().status).toBe('hand-over');
+    expect(next.getSnapshot().carry).toBe(over.carry);
+    next.destroy();
+  });
+
+  it('a save from before hands were stored still loads', () => {
+    new LocalTable(two, { prefs: PREFS }).nextHand();
+    const key = [...store.keys()].find((k) => k.includes('session'))!;
+    const { hand: _hand, ...old } = JSON.parse(store.get(key)!);
+    vi.clearAllTimers();
+    store.set(key, JSON.stringify({ ...old, handNumber: 4, carry: 30 }));
+    const r = resume();
+    expect(r.getSnapshot().status).toBe('hand-over');
+    expect(r.getSnapshot().carry).toBe(30);
+    r.nextHand();
+    expect(r.getSnapshot().view!.handNumber).toBe(5);
+    r.destroy();
   });
 });

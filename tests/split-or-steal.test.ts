@@ -7,6 +7,7 @@ import { viewFor } from '../src/engine/view';
 import { observeHand, readOn, riverAggression, resetMemory, stealChoice, stealProbability } from '../src/variant/steal-bot';
 import { splitOrSteal, splitOrStealPoker, splitOrStealRules as RULES } from '../src/variant/split-or-steal';
 import { VARIANT } from '../src/variant';
+import { describeEvents } from '../src/ui/format';
 import { CFG, chipsAfter, chipTotal, play, start } from './helpers';
 
 const STRONG = 'Kh Ks'; // trip kings on the board below
@@ -189,6 +190,26 @@ describe('Split or Steal: short stacks', () => {
     expect(stacksOf(s)).toEqual([240, 0]);
   });
 
+  it('both steal and paying would leave nobody with chips: both pay, then the cards decide', () => {
+    const s = choose(toRiver([120, 120]), 'steal', 'steal'); // 70 behind each, pot 100
+    expect(s.phase).toBe('complete');
+    expect(s.carryOut).toBe(0);
+    expect(stacksOf(s)).toEqual([240, 0]);
+    expect(s.events.filter((e) => e.t === 'charge').map((e) => e.t === 'charge' && e.amount)).toEqual([70, 70]);
+    const log = describeEvents(s.events, (id) => id).map((l) => l.text);
+    expect(log).toContain('p0 pays 70 into the pot');
+  });
+
+  it('the same double steal with a third player holding chips still rolls over', () => {
+    let s = start([120, 120, 500], 2, [STRONG, WEAK, 'Qh Jh'], BOARD, CFG, RULES);
+    s = drive(s, (h, id) => (id === 'p2' ? { type: 'fold' } : passive(h, id)));
+    const pot = chipTotal(s) - stacksOf(s).reduce((a, b) => a + b, 0);
+    s.players[0].stack = s.players[1].stack = pot; // exactly the pot behind, so both pay everything
+    s = choose(s, 'steal', 'steal');
+    expect(stacksOf(s)).toEqual([0, 0, 500]);
+    expect(s.carryOut).toBe(pot * 3);
+  });
+
   it('both all-in, one steals: the stealer takes everything', () => {
     let s = start([120, 120], 0, [STRONG, WEAK], BOARD, CFG, RULES);
     s = play(s, 'allin', 'call');
@@ -219,7 +240,7 @@ describe('Split or Steal: the carry', () => {
 
   it('repeated double steals grow the carry: 100 -> 300 -> 700 -> ...', () => {
     let carry = 0;
-    let stacks = [1000, 1000];
+    let stacks = [2000, 2000];
     const seen: number[] = [];
     for (let k = 0; k < 3; k++) {
       let s = toRiver(stacks, [STRONG, WEAK], BOARD, carry);
@@ -227,7 +248,7 @@ describe('Split or Steal: the carry', () => {
       stacks = stacksOf(s);
       carry = s.carryOut;
       seen.push(carry);
-      expect(carry + stacks[0] + stacks[1]).toBe(2000);
+      expect(carry + stacks[0] + stacks[1]).toBe(4000);
     }
     expect(seen[0]).toBe(300);
     expect(seen[1]).toBeGreaterThan(seen[0]);

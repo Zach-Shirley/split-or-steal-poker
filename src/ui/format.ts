@@ -50,7 +50,7 @@ export function describeEvents(events: HandEvent[], name: (id: string) => string
         out.push({ kind: 'result', text: Object.entries(e.choices).map(([id, c]) => `${name(id)}: ${c}`).join(' · ') });
         break;
       case 'charge':
-        out.push({ kind: 'result', id: e.id, text: `${say(e.id, 'pays')} ${chips(e.amount)} into the next pot` });
+        out.push({ kind: 'result', id: e.id, text: `${say(e.id, 'pays')} ${chips(e.amount)} into the ${events.some((x) => x.t === 'carry') ? 'next pot' : 'pot'}` });
         break;
       case 'carry':
         out.push({ kind: 'result', text: `${chips(e.amount)} rolls into the next pot` });

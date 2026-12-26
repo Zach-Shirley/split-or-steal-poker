@@ -30,10 +30,16 @@ export function DecisionPanel({ view, onChoose }: { view: TableView; onChoose: (
     doneRef.current = false;
     setLeft(CHOICE_SECONDS);
     if (!d.mustChoose) return;
-    const t0 = Date.now();
+    let elapsed = 0;
+    let last = Date.now();
     let lastTick = 99;
     const iv = setInterval(() => {
-      const rem = Math.max(0, CHOICE_SECONDS - (Date.now() - t0) / 1000);
+      const now = Date.now();
+      const step = now - last;
+      last = now;
+      if (document.querySelector('.modal-back')) return; // paused behind Settings or Help
+      elapsed += step;
+      const rem = Math.max(0, CHOICE_SECONDS - elapsed / 1000);
       setLeft(rem);
       const sec = Math.ceil(rem);
       if (rem > 0 && sec <= 5 && sec < lastTick) { lastTick = sec; sfx.tick(); }

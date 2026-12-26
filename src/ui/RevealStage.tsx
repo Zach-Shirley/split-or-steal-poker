@@ -34,13 +34,14 @@ export function RevealStage({ view, names, speed, soundOn }: Props) {
   const steals = ids.filter((id) => reveal.choices[id] === 'steal');
   const charges = view.events.flatMap((e) => (e.t === 'charge' ? [e] : []));
   const note = view.events.flatMap((e) => (e.t === 'note' ? [e.text] : [])).join(' ');
-  const pot = (view.results ?? []).reduce((x, r) => x + r.amount, 0);
   const kind = steals.length === 2 ? 'double' : steals.length === 1 ? 'steal' : 'split';
-  const allInDraw = kind === 'double' && !charges.length;
+  // Both stole but the cards decide: nothing rolled over, and any last chips paid are already in the pot.
+  const showdown = kind === 'double' && !view.carryOut;
+  const pot = (view.results ?? []).reduce((x, r) => x + r.amount, 0) - (showdown ? charges.reduce((x, c) => x + c.amount, 0) : 0);
   const verdict =
     kind === 'split' ? { big: 'TRUST HOLDS', small: 'Both split. Cards decide it.' }
     : kind === 'steal' ? { big: 'BETRAYAL', small: `${names(steals[0])} ${names(steals[0]) === 'You' ? 'steal' : 'steals'} ${chips(view.results?.[0]?.amount ?? pot)}.` }
-    : { big: 'DOUBLE CROSS', small: allInDraw ? 'Both stole with nothing left to pay. Showdown.' : 'You both went for it. Everything rolls over.' };
+    : { big: 'DOUBLE CROSS', small: showdown ? (charges.length ? 'Both stole and paid their last chips. Showdown.' : 'Both stole with nothing left to pay. Showdown.') : 'You both went for it. Everything rolls over.' };
 
   const step = (ms: number) => ({ animationDelay: `${ms * speed}ms` });
   return (
